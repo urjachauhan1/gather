@@ -1,26 +1,229 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+ * Gather design tokens — see PROJECT_SPEC.md §5.
+ *
+ * Everything inside @theme becomes both a CSS variable (var(--color-ink-900))
+ * and a Tailwind utility (text-ink-900, bg-cream-100, rounded-card, …).
+ * Change a value here and it updates everywhere.
+ *
+ * `static` tells Tailwind to always emit every variable, even ones no class
+ * uses yet, so components can read tokens at runtime (e.g. the styleguide
+ * swatches read their HEX values from here instead of duplicating them).
+ */
+@theme static {
+  /* Remove Tailwind's default palette so only Gather colors can be used. */
+  --color-*: initial;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  /* Core */
+  --color-cream-50: #fffdf8; /* raised surfaces: cards, inputs, modals */
+  --color-cream-100: #faf6ef; /* page background ("paper") */
+  --color-cream-200: #f2ebdf; /* subtle fills, hovers, skeletons */
+  --color-line: #e4dacb; /* borders, dividers (decorative, 1.4:1) */
+  --color-ink-900: #1f1b18; /* primary text, headlines */
+  --color-ink-600: #5e5750; /* secondary text, labels, placeholders */
+  --color-ink-400: #968d83; /* disabled text, input borders — never essential text */
+  --color-white: #ffffff; /* text on coral buttons */
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  /* Accent — terracotta / coral */
+  --color-coral-100: #fbe3da;
+  --color-coral-400: #e8775c; /* decorative only (2.7:1 on cream) */
+  --color-coral-600: #b8432b; /* primary buttons, links, focus rings */
+  --color-coral-700: #963420; /* primary hover / pressed */
+
+  /* Secondary — "cover colors" (backgrounds only, always with ink-900 text) */
+  --color-lavender-200: #ddd5f0;
+  --color-sage-200: #cfddc6;
+  --color-butter-200: #f7e3a1;
+  --color-blush-200: #f6d3cb;
+
+  /* Feedback */
+  --color-success-700: #3d6b47;
+  --color-warning-700: #8a5a00;
+  --color-danger-700: #a8261b;
+
+  /* Fonts — the --font-*-family variables are set by next/font in app/layout.tsx */
+  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  /* Fraunces' "soft" and "wonky" axes give headlines rounder, quirkier letterforms. */
+  --font-display--font-variation-settings: "SOFT" 50, "WONK" 1;
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+
+  /*
+   * Type scale (§5.3). clamp(min, preferred, max) grows smoothly from the
+   * mobile size to the desktop size as the viewport widens.
+   * Usage: <h1 className="font-display text-h1">
+   */
+  --text-mega: clamp(3.5rem, 1rem + 11vw, 9rem); /* 56 → 144px, hero only */
+  --text-mega--line-height: 0.92;
+  --text-mega--letter-spacing: -0.035em;
+  --text-mega--font-weight: 700;
+
+  --text-display: clamp(2.75rem, 1.6rem + 5vw, 5rem); /* 44 → 80px */
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.02em;
+  --text-display--font-weight: 600;
+
+  --text-h1: clamp(2.125rem, 1.5rem + 2.5vw, 3.25rem); /* 34 → 52px */
+  --text-h1--line-height: 1.05;
+  --text-h1--letter-spacing: -0.015em;
+  --text-h1--font-weight: 600;
+
+  --text-h2: clamp(1.625rem, 1.3rem + 1.1vw, 2.125rem); /* 26 → 34px */
+  --text-h2--line-height: 1.15;
+  --text-h2--letter-spacing: -0.01em;
+  --text-h2--font-weight: 500;
+
+  --text-h3: clamp(1.25rem, 1.15rem + 0.3vw, 1.375rem); /* 20 → 22px */
+  --text-h3--line-height: 1.3;
+  --text-h3--font-weight: 600;
+
+  --text-body: 1rem; /* 16px — never smaller on mobile */
+  --text-body--line-height: 1.6;
+
+  --text-small: 0.875rem; /* 14px */
+  --text-small--line-height: 1.5;
+
+  --text-eyebrow: 0.75rem; /* 12px, uppercase kicker */
+  --text-eyebrow--line-height: 1.4;
+  --text-eyebrow--letter-spacing: 0.08em;
+  --text-eyebrow--font-weight: 600;
+
+  /* Spacing: Tailwind's 4px base unit (p-4 = 16px, gap-6 = 24px, …). */
+  --spacing: 0.25rem;
+
+  /* Radii. Buttons, chips, and stickers are pills (rounded-full). */
+  --radius-control: 1rem; /* 16px — inputs */
+  --radius-card: 1.75rem; /* 28px — cards */
+  --radius-sheet: 2.5rem; /* 40px — large hero panels */
+
+  /* Shadows — warm-tinted (ink, not black) and soft; never more than one per element */
+  --shadow-paper: 0 1px 1px rgb(31 27 24 / 0.04), 0 4px 12px -2px rgb(31 27 24 / 0.08);
+  --shadow-soft: 0 1px 2px rgb(31 27 24 / 0.06), 0 8px 24px rgb(31 27 24 / 0.06);
+  --shadow-lift: 0 2px 4px rgb(31 27 24 / 0.06), 0 18px 36px -10px rgb(31 27 24 / 0.22);
+  /* Layered paper: a second cream sheet peeking out from behind the card. */
+  --shadow-stack:
+    0 1px 1px rgb(31 27 24 / 0.04), 7px 9px 0 -1px var(--color-cream-200),
+    7px 9px 0 0 var(--color-line);
+  --shadow-hard: 4px 4px 0 var(--color-ink-900); /* landing CTA only */
+
+  /* Motion (§5.7) */
+  --ease-gentle: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --animate-wiggle: wiggle 0.6s var(--ease-gentle);
+  --animate-pop: pop 0.35s var(--ease-spring);
+  --animate-rise: rise 0.45s var(--ease-gentle) both;
+  --animate-float: float 7s ease-in-out infinite;
+
+  @keyframes wiggle {
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+    25% {
+      transform: rotate(-7deg);
+    }
+    50% {
+      transform: rotate(5deg);
+    }
+    75% {
+      transform: rotate(-3deg);
+    }
+  }
+
+  @keyframes pop {
+    0% {
+      transform: scale(1);
+    }
+    45% {
+      transform: scale(1.18);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0) rotate(0deg);
+    }
+    50% {
+      transform: translateY(-8px) rotate(4deg);
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-cream-100);
+    color: var(--color-ink-900);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background-color: var(--color-coral-100);
+    color: var(--color-ink-900);
+  }
+
+  /* One consistent, highly visible keyboard focus ring (§5.9). */
+  :focus-visible {
+    outline: 2px solid var(--color-coral-600);
+    outline-offset: 2px;
+  }
+}
+
+/*
+ * Paper grain (§5.5): a tiny SVG noise texture at ~4% opacity over the page.
+ * Purely decorative — no pointer events, hidden for users who ask for more contrast.
+ */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@media (prefers-contrast: more) {
+  body::before {
+    display: none;
+  }
+}
+
+/* Respect reduced motion: keep state changes, drop movement (§5.7). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
