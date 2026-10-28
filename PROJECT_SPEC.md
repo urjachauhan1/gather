@@ -4,8 +4,8 @@
 
 | | |
 |---|---|
-| **Status** | Planning (pre-implementation) |
-| **Spec version** | 1.0 — 2026-10-26 |
+| **Status** | In development: Milestone 1 (landing page + demo app shell) |
+| **Spec version** | 1.1 — 2026-10-27 (design system updated to match Milestone 0; Milestone 1 scope revised) |
 | **Owner** | Urja |
 | **Stack** | Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Supabase · Vercel |
 
@@ -393,9 +393,11 @@ Each criterion must be verifiable by hand on the deployed site, and the ones mar
 
 ## 5. Visual Identity and Design System
 
-### 5.1 Direction: "Warm Editorial"
+### 5.1 Direction: "Editorial Chic × Playful Scrapbook"
 
-Gather should feel like a **beautifully designed lifestyle magazine that you can plan with** — think the warmth of a printed zine, the confidence of large serif headlines, and the tactility of paper. It is *not* a SaaS dashboard: no dense tables, no sidebars full of icons, no blue-gray chrome.
+Gather should feel like a **beautifully designed lifestyle magazine that you can plan with** — think the warmth of a printed zine, the confidence of large serif headlines, and the tactility of paper — mixed with the playfulness of a scrapbook: layered paper cards, washi tape, tilted stickers, and hand-drawn accents. It is *not* a SaaS dashboard: no dense tables, no sidebars full of icons, no blue-gray chrome.
+
+The approved reference implementation is the dev-only `/styleguide` route (Milestone 0); inspiration images and notes live in `design-inspiration/`.
 
 **Signature elements**
 
@@ -403,7 +405,8 @@ Gather should feel like a **beautifully designed lifestyle magazine that you can
 2. **Paper-like cream canvas** with a very subtle grain texture.
 3. **Color-blocked cards** — each Gather gets a pastel "cover color" (lavender, sage, butter, or blush) used as its card background and page header.
 4. **Playful geometric shapes** — circles, half-moons, squiggles, and sparkle stars drawn as simple inline SVGs — used sparingly as accents on hero sections, empty states, and celebration moments.
-5. **Sticker-style badges** for status ("Best fit", "Group favorite", "Confirmed") — rounded, slightly rotated (–2°), with a thin charcoal outline.
+5. **Sticker-style badges** for status ("Best fit", "Group favorite", "Confirmed") — pill-shaped, solid colored fill, a soft paper shadow, tilted −6° to +6°, and a little wiggle on hover. No black outlines.
+6. **Layered paper** — cards can show a second cream sheet peeking out from behind (`shadow-stack`), and are "taped" to the page with washi-tape strips.
 
 **Avoid:** multi-stop gradients, glassmorphism/blur panels, neon colors, drop shadows heavier than "soft", dense data tables, stock photography.
 
@@ -464,14 +467,15 @@ Loaded with `next/font/google` (self-hosted at build time, no layout shift), rep
 
 | Role | Font | Why |
 |---|---|---|
-| Display / headings | **Fraunces** (variable, with optical size + "soft" axes) | Warm, editorial serif with personality; italics are expressive |
+| Display / headings | **Fraunces** (variable, with optical size, "soft", and "wonky" axes; set to `"SOFT" 50, "WONK" 1`) | Warm, editorial serif with personality; italics are expressive |
 | UI / body | **DM Sans** (variable) | Friendly geometric sans, highly legible at small sizes |
 
 **Type scale** (mobile → desktop, using `clamp()` for display sizes)
 
 | Token | Size | Line height | Font | Use |
 |---|---|---|---|---|
-| `display` | 44px → 80px | 1.0 | Fraunces 600, tight tracking (–0.02em) | Landing hero |
+| `mega` | 56px → 144px | 0.92 | Fraunces 700, tracking –0.035em | Landing hero headline only |
+| `display` | 44px → 80px | 1.0 | Fraunces 600, tight tracking (–0.02em) | Page and section headlines |
 | `h1` | 34px → 52px | 1.05 | Fraunces 600 | Page titles, Gather titles |
 | `h2` | 26px → 34px | 1.15 | Fraunces 500 | Section headings |
 | `h3` | 20px → 22px | 1.3 | DM Sans 600 | Card titles |
@@ -492,22 +496,25 @@ Rules: body text never below 16px on mobile (also prevents iOS zoom on inputs); 
 
 ### 5.5 Shape, elevation, texture
 
-- **Radii:** `rounded-xl` (12px) inputs and buttons; `rounded-3xl` (24px) cards; `rounded-full` avatars, chips, and stickers.
-- **Borders:** 1px `line` by default. Featured cards and stickers use a 1.5px `ink-900` outline for the zine look.
-- **Shadows:** at most one soft shadow — `0 1px 2px rgb(31 27 24 / 0.06), 0 8px 24px rgb(31 27 24 / 0.06)` — used for raised cards and popovers. A "hard" offset shadow (`4px 4px 0 #1F1B18`) is reserved for the primary CTA on the landing page only.
+- **Radii:** `rounded-full` (pills) for buttons, chips, avatars, and stickers; `rounded-control` (16px) inputs; `rounded-card` (28px) cards; `rounded-sheet` (40px) large panels.
+- **Borders:** cards rely on shadow, not outlines. 1px `line` for dividers and decorative borders. Inputs use a 1.5px `ink-400` border (3.2:1 against cream — `line` is too faint to outline a form control under WCAG 1.4.11).
+- **Shadows** (warm ink-tinted, never more than one per element): `shadow-paper` (resting cards, buttons, stickers), `shadow-lift` (hover), `shadow-stack` (layered second sheet), `shadow-soft`, and `shadow-hard` (`4px 4px 0` ink; reserved).
 - **Texture:** a subtle noise/grain overlay (a tiny tiled SVG or PNG at ~4% opacity) on the page background. Decorative, `aria-hidden`, and disabled in `prefers-contrast: more`.
 
 ### 5.6 Component styling rules
 
 | Component | Rules |
 |---|---|
-| **Button — primary** | `bg-coral-600 text-white`, 48px min height, `rounded-xl`, DM Sans 600. Hover `coral-700`; pressed scales to 0.98. One per screen. |
-| **Button — secondary** | `bg-cream-50`, 1.5px `ink-900` border, `text-ink-900`. |
-| **Button — ghost** | Text only, `text-ink-900`, underline on hover. |
-| **Button — destructive** | `text-danger-700`, outlined; always behind a confirm dialog. |
-| **Input / Textarea** | `bg-cream-50`, 1px `line` border, 48px min height, 16px text, label always visible above (no placeholder-as-label). Error: `danger-700` border + message below linked via `aria-describedby`. |
-| **Card (Gather card)** | `rounded-3xl`, background = Gather's cover color, eyebrow (status), Fraunces title, meta row (date · location), avatar stack. Whole card is one link. Hover lifts 2px. |
-| **Sticker / Badge** | `rounded-full`, 1.5px `ink-900` outline, `butter-200` or `sage-200` fill, rotated –2°, 12–14px semibold text. |
+| **Buttons (all)** | Pills (`rounded-full`), DM Sans 600, sizes 44/48/56px. Lift 2px with `shadow-lift` on hover, compress to 0.97 on press. `loading` shows a spinner and sets `aria-busy`. Links that navigate use `ButtonLink` (same styles, real `<a>`). |
+| **Button — primary** | `bg-coral-600 text-white`, hover `coral-700`. One per screen. |
+| **Button — secondary** | `bg-ink-900 text-cream-50` ("Vote now"). |
+| **Button — soft** | `bg-cream-50 text-ink-900`, for quiet actions on colored cards. |
+| **Button — ghost** | Text only; an underline draws in on hover. |
+| **Button — destructive** | `text-danger-700` with a 1.5px danger border; fills on hover; always behind a confirm dialog. |
+| **Input / Textarea** | `bg-cream-50`, 1.5px `ink-400` border, `rounded-control`, 48px min height, 16px text, label always visible above. One message line (error › success › hint) linked via `aria-describedby`, with an icon + text. |
+| **Card (Gather card)** | `components/gather/gather-card.tsx`. `rounded-card`, cover-color background, stage eyebrow + sticker, date stamp (or "TBD"), Fraunces title, detail line, avatar stack, CTA pill. Whole card is one link (stretched-link pattern); focus ring wraps the card. Hover lifts and tilts slightly. |
+| **Sticker / Badge** | Pill, solid fill (butter, sage, lavender, blush, coral, ink, cream), `shadow-paper`, tilted −6° to +6°, wiggles on hover. |
+| **Empty state** | `components/ui/empty-state.tsx`: dashed `line` border, shape illustration, Fraunces headline, one sentence, one action. |
 | **Availability toggle** | Segmented control of 3 buttons (Yes / Maybe / No) with `aria-pressed`; colors `sage-200` / `lavender-200` / `cream-200` plus icon **and** text (never color alone). |
 | **Vote button** | Pill with heart/up icon and count; selected state = `coral-100` fill + `coral-600` outline. |
 | **Avatar** | Initials on a cover color circle in MVP; overlapping stack shows max 5 + "+N". |
@@ -516,7 +523,8 @@ Rules: body text never below 16px on mobile (also prevents iOS zoom on inputs); 
 
 ### 5.7 Motion and microinteractions
 
-- **Durations:** 150ms (hover/press), 250ms (state changes), 400ms (page-level enter). Easing: `cubic-bezier(0.2, 0.8, 0.2, 1)` ("gentle spring").
+- **Durations:** 150ms (hover/press), 200–300ms (state changes), 450ms (panel/page enter). Easing: `ease-gentle` `cubic-bezier(0.2, 0.8, 0.2, 1)` for UI; `ease-spring` `cubic-bezier(0.34, 1.56, 0.64, 1)` for playful pops.
+- **Animation tokens:** `animate-rise` (content entering), `animate-pop` (votes, "Best fit"), `animate-wiggle` (stickers), `animate-float` (decorative shapes), `animate-marquee` (landing ribbon — always paired with a pause control, WCAG 2.2.2).
 - **Implementation:** CSS transitions and Tailwind utilities first. No animation library in MVP. (The React `<ViewTransition>` API can be evaluated for page transitions in v1.1.)
 - **Signature moments:**
   - Voting: the vote pill pops (scale 1 → 1.1 → 1) and the count ticks up.
@@ -567,7 +575,9 @@ app/
 │
 ├── (marketing)/
 │   ├── layout.tsx                     # Marketing header/footer
-│   └── page.tsx                       # /            Landing
+│   ├── page.tsx                       # /            Landing
+│   ├── signup/page.tsx                # /signup      "Coming in Milestone 2" placeholder until M2
+│   └── login/page.tsx                 # /login       "Coming in Milestone 2" placeholder until M2
 │
 ├── (auth)/
 │   ├── layout.tsx                     # Centered auth card layout
@@ -619,6 +629,8 @@ proxy.ts                               # Next.js 16 "Proxy" (formerly Middleware
 | `/ideas` | Idea board | Signed in | v1.1 |
 | `/gatherings/[id]/memories` | Shared memories | Members only | v1.1 |
 
+**Placeholder routes (Milestone 1):** routes that the navigation links to before they're built (`/signup`, `/login`, `/gatherings/new`, `/gatherings/[id]`, `/past`, `/profile`) render an honest "Coming in Milestone N" page (`components/layout/coming-soon.tsx`) instead of a dead link. Each is replaced by its real page in the listed milestone. Until auth exists (M2), `(app)` routes are public and show a "You're exploring a demo" banner.
+
 **Why `proxy.ts` is not the security boundary:** The Next.js docs state Proxy is for optimistic checks only. Real authorization happens (1) in a server-side data access layer that verifies the user on every request and (2) in Postgres Row Level Security. See §7.5.
 
 ---
@@ -649,10 +661,12 @@ proxy.ts                               # Next.js 16 "Proxy" (formerly Middleware
 
 ```
 components/
-  ui/            # Design-system primitives: Button, Input, Card, Sticker, Avatar, Dialog, Toast, EmptyState
-  gather/        # Feature components: GatherCard, DateOptionList, AvailabilityToggle, ActivityList, VoteButton, ShareLinkCard
+  ui/            # Design-system primitives: Button, ButtonLink, Input, Card, Sticker, Avatar, Tabs, SegmentedControl, Switch, EmptyState, Toast, Dialog (M5)
+  gather/        # Feature components: GatherCard, AvailabilityPoll (demo), InvitationTicket, DateOptionList, VoteButton, ShareLinkCard
+  layout/        # Site header/footer, app nav (top bar + mobile tab bar), demo banner, coming-soon page
   shapes/        # Decorative SVG shapes (aria-hidden)
 lib/
+  mock/          # Milestone 1 sample data (getDashboardDemo); replaced by lib/dal in Milestone 4
   supabase/
     server.ts    # createServerClient (cookies) for Server Components & Actions
     client.ts    # createBrowserClient for Client Components (rarely needed)
@@ -661,6 +675,7 @@ lib/
   validation/    # Zod schemas shared by forms and actions
   utils/         # Pure helpers: bestFitDate(), sortActivities(), formatDateRange()
 types/
+  gathering.ts   # Front-end view types (Person, GatheringStage) shared by components
   database.ts    # Generated by `supabase gen types typescript`
 supabase/
   migrations/    # Versioned SQL: tables, constraints, RLS policies, functions
@@ -857,20 +872,23 @@ Each milestone is small enough to finish in roughly a few focused sessions, ends
   - Update `metadata` title/description in `app/layout.tsx`.
 - **Verify:** `/styleguide` renders all colors and type sizes correctly on mobile and desktop; `npm run lint` and `npm run typecheck` pass locally and in CI.
 
-### Milestone 1 — Landing page and reusable UI components
+### Milestone 1 — Landing page and application shell (demo data)
 - **Prerequisites:** M0.
+- **Scope change (approved 2026-10-27):** the app shell and a mock-data dashboard were pulled forward from M2/M4 so the product can be explored end to end before the backend exists. The Dialog primitive moves to M5, where confirm dialogs are first needed.
 - **Deliverables:**
-  - UI primitives in `components/ui`: Button (4 variants), Input, Textarea, Card, Sticker, Avatar/AvatarStack, EmptyState, Dialog, Toast; shape SVGs.
-  - Landing page: hero, "How it works" (Propose → Decide → Go), feature highlights, footer.
-  - Branded `not-found.tsx`.
-- **Verify:** All primitives shown on `/styleguide` with every state (hover, focus, disabled, error); landing page Lighthouse mobile Accessibility ≥ 95; keyboard-only navigation works; no horizontal scroll at 360px.
+  - `(marketing)` route group: site header (with accessible mobile menu), landing page — hero with scrapbook collage, activity ribbon, "the problem", How it works (Propose → Decide → Go), interactive product previews, closing CTA — and footer. The primary CTA opens the demo dashboard until M2, then switches to `/signup`.
+  - `(app)` route group: demo banner, top nav (desktop) + bottom tab bar (mobile) with current-page highlighting, `/dashboard` with Invitations / Upcoming / Plans in progress / Past sections, filters, empty-state preview, `loading.tsx`, and `error.tsx`.
+  - Shared `GatherCard`, `EmptyState`, `Toast`, `ButtonLink`, and `lib/mock` sample data shaped for an easy swap to the real data layer in M4.
+  - "Coming in Milestone N" placeholders for routes the navigation links to, and a branded `not-found.tsx`.
+- **Verify:** Every nav link resolves; filters and the mobile menu work by mouse and keyboard; no horizontal scroll at 360px; desktop layout checked at 1440px; `/styleguide` still renders every primitive; lint, typecheck, and build pass.
 
 ### Milestone 2 — Authentication
 - **Prerequisites:** M1; a Supabase account and dev project.
 - **Deliverables:**
   - Install `@supabase/supabase-js` and `@supabase/ssr`; `.env.local` + `.env.example`.
   - `lib/supabase/server.ts`, `lib/supabase/client.ts`, `proxy.ts` for session refresh.
-  - `/signup`, `/login`, `/auth/confirm`, sign-out action, `(app)/layout.tsx` with nav shell, placeholder `/dashboard`.
+  - `/signup`, `/login` (replacing the M1 placeholders), `/auth/confirm`, sign-out action; turn the existing `(app)/layout.tsx` shell into the auth boundary and remove the demo banner for signed-in users.
+  - Point the landing page's primary CTA to `/signup`.
   - `?next=` redirect support.
 - **Verify:** Acceptance criteria M2 pass manually; signed-out access to `/dashboard` redirects; signing out clears the session.
 
@@ -889,7 +907,7 @@ Each milestone is small enough to finish in roughly a few focused sessions, ends
   - Zod schema + `createGathering` Server Action calling `create_gathering` RPC.
   - `/gatherings/new` form with date-option repeater and field-level errors.
   - `/gatherings/[id]` overview page (membership-checked, 404 for non-members) with `loading.tsx` / `error.tsx`.
-  - `/dashboard` with three sections, GatherCard, and empty states.
+  - Replace `getDashboardDemo()` (from `lib/mock`) with a real data-access function returning the same shape; the dashboard UI built in M1 stays.
 - **Verify:** Acceptance criteria M4, M5, M10 pass; unit tests for the create schema cover valid input plus each invalid case.
 
 ### Milestone 5 — Invitations and participant management
@@ -897,6 +915,7 @@ Each milestone is small enough to finish in roughly a few focused sessions, ends
 - **Deliverables:**
   - ShareLinkCard with copy button; regenerate link action.
   - `/invite/[token]` preview, join flow (including sign-up redirect back to the invite), invalid-invite page.
+  - Dialog primitive (bottom sheet on mobile, modal on desktop; deferred from M1).
   - Member list with remove (host) and leave (member) actions behind confirm dialogs.
 - **Verify:** Acceptance criteria M6 pass using two different browsers/profiles as two users.
 
@@ -1039,4 +1058,4 @@ Do not claim any of these until you have actually measured them. Record the meas
 
 ---
 
-*End of specification. Next step: Milestone 0 — Project foundation and design system.*
+*End of specification. Current step: Milestone 1 — Landing page and application shell (demo data).*

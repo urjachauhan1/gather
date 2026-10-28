@@ -47,6 +47,17 @@ const sizes: Record<ButtonSize, string> = {
   sm: "min-h-11 px-4 text-small",
 };
 
+/**
+ * Button classes on their own, for things that look like a button but aren't
+ * one — a navigation link (see ButtonLink) or a call-to-action inside a card link.
+ */
+export function buttonStyles({
+  variant = "primary",
+  size = "md",
+}: { variant?: ButtonVariant; size?: ButtonSize } = {}) {
+  return cn(base, variants[variant], sizes[size]);
+}
+
 export function Button({
   variant = "primary",
   size = "md",
@@ -62,7 +73,7 @@ export function Button({
       type={type}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={cn(base, variants[variant], sizes[size], className)}
+      className={cn(buttonStyles({ variant, size }), className)}
       {...props}
     >
       {loading && <Spinner />}

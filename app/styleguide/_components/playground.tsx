@@ -7,13 +7,24 @@ import { Input } from "@/components/ui/input";
 import { SegmentedControl, type SegmentOption } from "@/components/ui/segmented-control";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils/cn";
-import { EventCard, type EventStatus } from "./event-card";
+import { GatherCard } from "@/components/gather/gather-card";
+import { cardPropsFor, getDemoGathering } from "@/lib/mock/gatherings";
+import type { GatheringStage } from "@/types/gathering";
 
-const statusOptions: SegmentOption<EventStatus>[] = [
-  { value: "upcoming", label: "Upcoming" },
+const stageOptions: SegmentOption<GatheringStage>[] = [
+  { value: "invited", label: "Invited" },
   { value: "planning", label: "Planning" },
-  { value: "confirmed", label: "Confirmed" },
+  { value: "upcoming", label: "Upcoming" },
+  { value: "past", label: "Past" },
 ];
+
+// One sample Gather per stage.
+const sampleFor: Record<GatheringStage, string> = {
+  invited: "sams-27th",
+  planning: "weekend-getaway",
+  upcoming: "friday-dinner-club",
+  past: "beach-day",
+};
 
 const toneOptions: SegmentOption<CoverTone>[] = coverTones.map((tone) => ({
   value: tone,
@@ -26,26 +37,15 @@ const toneOptions: SegmentOption<CoverTone>[] = coverTones.map((tone) => ({
   ),
 }));
 
-const cardContent: Record<EventStatus, { title: string; detail: string }> = {
-  upcoming: { title: "Friday dinner club", detail: "7 friends · 7:30 PM · Lula’s Café" },
-  planning: { title: "Weekend getaway", detail: "Pick your favorite date" },
-  confirmed: { title: "Sunday hike", detail: "Mt. Tam · 9:00 AM · bring snacks" },
-};
-
-/** Switch a Gather card between statuses and cover colors. */
+/** Switch a Gather card between its stages and cover colors. */
 export function CardStudio() {
-  const [status, setStatus] = useState<EventStatus>("planning");
+  const [stage, setStage] = useState<GatheringStage>("planning");
   const [tone, setTone] = useState<CoverTone>("lavender");
 
   return (
     <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <div className="flex flex-col gap-6">
-        <SegmentedControl
-          legend="Status"
-          options={statusOptions}
-          value={status}
-          onChange={setStatus}
-        />
+        <SegmentedControl legend="Stage" options={stageOptions} value={stage} onChange={setStage} />
         <SegmentedControl
           legend="Cover color"
           options={toneOptions}
@@ -54,13 +54,11 @@ export function CardStudio() {
         />
       </div>
       <div className="rounded-sheet bg-cream-200 p-4 md:p-8">
-        <EventCard
-          key={status}
-          status={status}
+        <GatherCard
+          key={stage}
+          {...cardPropsFor(getDemoGathering(sampleFor[stage])!)}
           tone={tone}
-          date="2026-11-13"
           className="animate-rise"
-          {...cardContent[status]}
         />
       </div>
     </div>

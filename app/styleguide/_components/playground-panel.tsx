@@ -1,4 +1,4 @@
-import { AvailabilityPicker } from "./availability-picker";
+import { AvailabilityPoll } from "@/components/gather/availability-poll";
 import { ButtonLab, CardStudio, InputLab } from "./playground";
 import { Panel, SectionHeading } from "./section-heading";
 
@@ -17,7 +17,7 @@ export function PlaygroundPanel() {
           Answer for each proposed date. Six friends already have — watch the “Best fit” move as you
           respond.
         </SectionHeading>
-        <AvailabilityPicker />
+        <AvailabilityPoll />
       </section>
 
       <section aria-labelledby="button-lab-title" className="flex flex-col gap-10">

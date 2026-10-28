@@ -18,6 +18,8 @@ type SegmentedControlProps<T extends string> = {
   value: T | null;
   onChange: (value: T) => void;
   size?: "sm" | "md";
+  /** Keep every option on one line and let the row scroll sideways on narrow screens. */
+  scrollable?: boolean;
   className?: string;
 };
 
@@ -32,18 +34,25 @@ export function SegmentedControl<T extends string>({
   value,
   onChange,
   size = "md",
+  scrollable = false,
   className,
 }: SegmentedControlProps<T>) {
   const name = useId();
 
   return (
-    <fieldset className={cn("flex flex-col gap-2", className)}>
+    // min-w-0: fieldsets refuse to shrink below their content by default.
+    <fieldset className={cn("flex min-w-0 flex-col gap-2", className)}>
       <legend className={cn("mb-2 text-small font-semibold text-ink-900", hideLegend && "sr-only")}>
         {legend}
       </legend>
-      <div className="inline-flex w-fit max-w-full flex-wrap gap-1 rounded-full bg-cream-200 p-1">
+      <div
+        className={cn(
+          "inline-flex w-fit max-w-full gap-1 rounded-full bg-cream-200 p-1",
+          scrollable ? "flex-nowrap overflow-x-auto [scrollbar-width:none]" : "flex-wrap",
+        )}
+      >
         {options.map((option) => (
-          <label key={option.value} className="relative">
+          <label key={option.value} className="relative shrink-0">
             <input
               type="radio"
               name={name}

@@ -18,7 +18,11 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Gather | Less planning. More living.",
+  // Pages set their own title (e.g. "Dashboard"), which becomes "Dashboard | Gather".
+  title: {
+    default: "Gather | Less planning. More living.",
+    template: "%s | Gather",
+  },
   description: "Gather helps friends turn group chat ideas into real experiences.",
 };
 
