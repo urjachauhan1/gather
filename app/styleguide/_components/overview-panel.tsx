@@ -3,7 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Card, type CoverTone } from "@/components/ui/card";
 import { Sticker } from "@/components/ui/sticker";
 import { cn } from "@/lib/utils/cn";
-import { EventCard } from "./event-card";
+import { GatherCard } from "@/components/gather/gather-card";
+import { cardPropsFor, getDemoGathering } from "@/lib/mock/gatherings";
 import { Panel } from "./section-heading";
 
 const principles: Array<{ title: string; body: string; tone: CoverTone; offset: string }> = [
@@ -82,24 +83,10 @@ export function OverviewPanel() {
           A peek at the app
         </h2>
         <div className="md:col-span-7 md:-rotate-1">
-          <EventCard
-            status="upcoming"
-            tone="lavender"
-            title="Friday dinner club"
-            date="2026-11-13"
-            detail="7 friends · 7:30 PM · Lula’s Café"
-            people={7}
-          />
+          <GatherCard {...cardPropsFor(getDemoGathering("friday-dinner-club")!)} />
         </div>
         <div className="md:col-span-5 md:mt-20 md:rotate-1">
-          <EventCard
-            status="planning"
-            tone="sage"
-            title="Weekend getaway"
-            date="2026-11-21"
-            detail="Pick your favorite date"
-            people={4}
-          />
+          <GatherCard {...cardPropsFor(getDemoGathering("weekend-getaway")!)} />
         </div>
         <div className="relative pt-4 md:col-span-5 md:col-start-2 md:-mt-6">
           <Tape className="top-0 left-8 z-10 rotate-[-8deg]" />

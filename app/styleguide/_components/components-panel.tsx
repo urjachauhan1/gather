@@ -6,9 +6,11 @@ import { DateBadge } from "@/components/ui/date-badge";
 import { Input } from "@/components/ui/input";
 import { Sticker } from "@/components/ui/sticker";
 import { Textarea } from "@/components/ui/textarea";
-import { EventCard } from "./event-card";
-import { InvitationCard } from "./invitation-card";
-import { friends } from "./mock-data";
+import { GatherCard } from "@/components/gather/gather-card";
+import { InvitationTicket } from "@/components/gather/invitation-ticket";
+import { EmptyState } from "@/components/ui/empty-state";
+import { cardPropsFor, getDemoGathering, people } from "@/lib/mock/gatherings";
+import { ToastDemo } from "./toast-demo";
 import { Panel, SectionHeading } from "./section-heading";
 
 const buttonRows: Array<{ variant: ButtonVariant; label: string; use: string }> = [
@@ -75,34 +77,13 @@ export function ComponentsPanel() {
 
       <section aria-labelledby="cards-title" className="flex flex-col gap-10">
         <SectionHeading id="cards-title" number="02" title="Gather cards">
-          Every Gather is a little poster in its cover color. Cards lift and tilt slightly on hover.
+          Every Gather is a little poster in its cover color, shown here in each of its four stages.
+          The whole card is one link; it lifts and tilts slightly on hover.
         </SectionHeading>
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          <EventCard
-            status="upcoming"
-            tone="lavender"
-            title="Friday dinner club"
-            date="2026-11-13"
-            detail="7 friends · 7:30 PM"
-            people={7}
-          />
-          <EventCard
-            status="planning"
-            tone="butter"
-            title="Weekend getaway"
-            date="2026-11-21"
-            detail="Pick your favorite date"
-            people={4}
-            className="lg:mt-10"
-          />
-          <EventCard
-            status="confirmed"
-            tone="sage"
-            title="Sunday hike"
-            date="2026-11-15"
-            detail="Mt. Tam · 9:00 AM"
-            people={3}
-          />
+        <div className="grid gap-6 md:grid-cols-2">
+          {["sams-27th", "weekend-getaway", "friday-dinner-club", "beach-day"].map((id) => (
+            <GatherCard key={id} {...cardPropsFor(getDemoGathering(id)!)} />
+          ))}
         </div>
       </section>
 
@@ -118,8 +99,12 @@ export function ComponentsPanel() {
               <Avatar name="Jordan Park" color="sage" />
               <Avatar name="Sam Ortiz" color="butter" size="sm" />
             </div>
-            <AvatarStack people={friends} label="Seven friends" />
-            <AvatarStack people={friends.slice(0, 3)} size="sm" label="Three friends" />
+            <AvatarStack people={Object.values(people)} label="Seven friends" />
+            <AvatarStack
+              people={Object.values(people).slice(0, 3)}
+              size="sm"
+              label="Three friends"
+            />
           </Card>
           <Card tone="coral" className="flex flex-col gap-6">
             <p className="text-eyebrow uppercase">Date stamps</p>
@@ -193,8 +178,36 @@ export function ComponentsPanel() {
           What a friend sees when they open a share link: a scrapbook ticket, taped to the page.
         </SectionHeading>
         <div className="rounded-sheet bg-blush-200 px-4 py-12 md:py-16">
-          <InvitationCard />
+          <InvitationTicket
+            notchClassName="bg-blush-200"
+            actions={
+              <>
+                <Button>Join this Gather</Button>
+                <Button variant="ghost">Not now</Button>
+              </>
+            }
+          />
         </div>
+      </section>
+
+      <section aria-labelledby="feedback-title" className="flex flex-col gap-10">
+        <SectionHeading id="feedback-title" number="06" title="Empty states & toasts">
+          Empty lists get a little illustration, a friendly headline, and one next step. Toasts
+          confirm an action quietly and disappear after four seconds.
+        </SectionHeading>
+        <div className="grid gap-5 md:grid-cols-2">
+          <EmptyState
+            title="Nothing planned yet."
+            body="That’s about to change. Start a Gather and send one link to the group chat."
+            action={<Button size="sm">Start your first Gather</Button>}
+          />
+          <EmptyState
+            art="sparkle"
+            title="You’re all caught up."
+            body="No invitations waiting on you."
+          />
+        </div>
+        <ToastDemo />
       </section>
     </Panel>
   );

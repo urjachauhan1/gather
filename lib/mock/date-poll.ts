@@ -1,16 +1,4 @@
-import type { CoverTone } from "@/components/ui/card";
-
-// Fake people and plans for the styleguide demos. Nothing here touches a database.
-
-export const friends: Array<{ name: string; color: CoverTone }> = [
-  { name: "Maya Lin", color: "blush" },
-  { name: "Jordan Park", color: "sage" },
-  { name: "Sam Ortiz", color: "butter" },
-  { name: "Priya Rao", color: "lavender" },
-  { name: "Leo Chen", color: "sage" },
-  { name: "Ava Kim", color: "blush" },
-  { name: "Noah Diaz", color: "butter" },
-];
+// Sample "When are you free?" poll used by the landing page and styleguide demos.
 
 export type Answer = "yes" | "maybe" | "no";
 

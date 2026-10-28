@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, type CardTone } from "@/components/ui/card";
-import { EventCard } from "./event-card";
+import { GatherCard } from "@/components/gather/gather-card";
+import { cardPropsFor, getDemoGathering } from "@/lib/mock/gatherings";
 import {
   EasingDemo,
   LikeToggle,
@@ -67,14 +68,7 @@ export function MotionPanel() {
             hint="Hover the card: it rises and tilts a hair."
             tone="cream"
           >
-            <EventCard
-              status="confirmed"
-              tone="sage"
-              title="Sunday hike"
-              date="2026-11-15"
-              detail="Mt. Tam · 9:00 AM"
-              people={3}
-            />
+            <GatherCard {...cardPropsFor(getDemoGathering("sunday-hike")!)} />
           </Demo>
           <Demo title="Sticker wiggle" hint="Hover a sticker, or shake them all." tone="butter">
             <StickerShake />

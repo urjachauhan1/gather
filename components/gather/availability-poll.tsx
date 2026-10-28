@@ -4,8 +4,9 @@ import { useState } from "react";
 import { DateBadge } from "@/components/ui/date-badge";
 import { SegmentedControl, type SegmentOption } from "@/components/ui/segmented-control";
 import { Sticker } from "@/components/ui/sticker";
+import { dateOptions, groupSize, type Answer } from "@/lib/mock/date-poll";
+import { bestFitDate } from "@/lib/utils/best-fit";
 import { cn } from "@/lib/utils/cn";
-import { dateOptions, groupSize, type Answer, type DateOption } from "./mock-data";
 
 const answerOptions: SegmentOption<Answer>[] = [
   { value: "yes", label: "Yes", icon: <Dot className="bg-success-700" /> },
@@ -17,24 +18,6 @@ function Dot({ className }: { className: string }) {
   return <span aria-hidden="true" className={cn("size-2 rounded-full", className)} />;
 }
 
-type Tally = { option: DateOption; yes: number; maybe: number };
-
-function tally(option: DateOption, mine: Answer | undefined): Tally {
-  return {
-    option,
-    yes: option.friends.yes + (mine === "yes" ? 1 : 0),
-    maybe: option.friends.maybe + (mine === "maybe" ? 1 : 0),
-  };
-}
-
-// Most "yes", then most "maybe", then earliest (PROJECT_SPEC §3.4).
-// The real, unit-tested version lands in lib/utils during Milestone 6.
-function bestFit(tallies: Tally[]): Tally {
-  return tallies.reduce((best, t) =>
-    t.yes > best.yes || (t.yes === best.yes && t.maybe > best.maybe) ? t : best,
-  );
-}
-
 const shortDate = new Intl.DateTimeFormat("en-US", {
   weekday: "short",
   month: "short",
@@ -42,33 +25,47 @@ const shortDate = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 });
 
-export function AvailabilityPicker() {
+/**
+ * A working "When are you free?" poll on sample data: answer each date and
+ * watch "Best fit" move. Answers live only in this component's state — the
+ * real, saved version arrives in Milestone 6.
+ */
+export function AvailabilityPoll() {
   const [answers, setAnswers] = useState<Partial<Record<string, Answer>>>({});
-  const tallies = dateOptions.map((option) => tally(option, answers[option.id]));
-  const best = bestFit(tallies);
+
+  const tallies = dateOptions.map((option) => {
+    const mine = answers[option.id];
+    return {
+      ...option,
+      yes: option.friends.yes + (mine === "yes" ? 1 : 0),
+      maybe: option.friends.maybe + (mine === "maybe" ? 1 : 0),
+    };
+  });
+  // dateOptions is never empty, so there's always a best fit.
+  const best = bestFitDate(tallies)!;
   const answered = Object.keys(answers).length;
 
   return (
     <div className="flex flex-col gap-4">
       <ul className="flex flex-col gap-3">
-        {tallies.map(({ option, yes, maybe }) => {
-          const isBest = option.id === best.option.id;
+        {tallies.map((option) => {
+          const isBest = option.id === best.id;
           return (
             <li
               key={option.id}
               className={cn(
-                "relative flex flex-col gap-4 rounded-card p-4 transition duration-300 ease-gentle md:flex-row md:items-center md:p-5",
-                isBest ? "bg-sage-200 shadow-paper" : "bg-cream-50 shadow-paper",
+                "relative flex flex-col gap-4 rounded-card p-4 shadow-paper transition duration-300 ease-gentle md:flex-row md:items-center md:p-5",
+                isBest ? "bg-sage-200" : "bg-cream-50",
               )}
             >
               <div className="flex flex-1 items-center gap-4">
-                <DateBadge date={option.date} className="size-14" />
+                <DateBadge date={option.date} size="sm" />
                 <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                   <p className="flex flex-wrap items-center gap-2 font-semibold">
                     {option.label} · {option.time}
                     {isBest && (
                       <Sticker
-                        key={best.option.id}
+                        key={best.id}
                         tone="butter"
                         size="sm"
                         tilt={-3}
@@ -79,7 +76,7 @@ export function AvailabilityPicker() {
                     )}
                   </p>
                   <p className="text-small text-ink-600">
-                    {yes} yes · {maybe} maybe · out of {groupSize}
+                    {option.yes} yes · {option.maybe} maybe · out of {groupSize}
                   </p>
                   <span
                     aria-hidden="true"
@@ -87,7 +84,7 @@ export function AvailabilityPicker() {
                   >
                     <span
                       className="block h-full rounded-full bg-coral-600 transition-[width] duration-300 ease-gentle"
-                      style={{ width: `${(yes / groupSize) * 100}%` }}
+                      style={{ width: `${(option.yes / groupSize) * 100}%` }}
                     />
                   </span>
                 </div>
@@ -105,10 +102,13 @@ export function AvailabilityPicker() {
         })}
       </ul>
 
-      <p aria-live="polite" className="rounded-full bg-ink-900 px-5 py-3 text-small text-cream-50">
+      <p
+        aria-live="polite"
+        className="rounded-card bg-ink-900 px-5 py-3 text-small text-cream-50 md:rounded-full"
+      >
         You’ve answered {answered} of {dateOptions.length}.{" "}
         <span className="font-semibold">
-          Best fit: {shortDate.format(new Date(`${best.option.date}T00:00:00Z`))} ({best.yes} yes)
+          Best fit: {shortDate.format(new Date(`${best.date}T00:00:00Z`))} ({best.yes} yes)
         </span>
       </p>
     </div>

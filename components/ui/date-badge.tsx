@@ -3,8 +3,11 @@ import { cn } from "@/lib/utils/cn";
 type DateBadgeProps = {
   /** Calendar date as YYYY-MM-DD. */
   date: string;
+  size?: "sm" | "md";
   className?: string;
 };
+
+const sizes = { sm: "size-14", md: "size-16" };
 
 // Format in UTC so a date-only string renders the same day on server and client.
 const dayFormat = new Intl.DateTimeFormat("en-US", { day: "2-digit", timeZone: "UTC" });
@@ -12,14 +15,15 @@ const monthFormat = new Intl.DateTimeFormat("en-US", { month: "short", timeZone:
 const fullFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "full", timeZone: "UTC" });
 
 /** Round "12 / OCT" date stamp used on event cards (inspired by event-app date chips). */
-export function DateBadge({ date, className }: DateBadgeProps) {
+export function DateBadge({ date, size = "md", className }: DateBadgeProps) {
   const value = new Date(`${date}T00:00:00Z`);
 
   return (
     <time
       dateTime={date}
       className={cn(
-        "inline-flex size-16 shrink-0 flex-col items-center justify-center rounded-full bg-cream-50 text-ink-900 shadow-paper",
+        sizes[size],
+        "inline-flex shrink-0 flex-col items-center justify-center rounded-full bg-cream-50 text-ink-900 shadow-paper",
         className,
       )}
     >
