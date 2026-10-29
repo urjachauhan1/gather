@@ -35,7 +35,7 @@ export default function NotFound() {
         </p>
         <div className="flex flex-wrap items-center gap-3">
           <ButtonLink href="/">Go home</ButtonLink>
-          <ButtonLink href="/dashboard" variant="ghost">
+          <ButtonLink href="/demo" variant="ghost">
             Open the demo
           </ButtonLink>
         </div>

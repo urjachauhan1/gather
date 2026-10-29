@@ -43,7 +43,8 @@ const profile: NavItem = {
   isActive: (p) => p.startsWith("/profile"),
 };
 
-type AppNavViewProps = { pathname: string | null; user: Person };
+// user is null while the session is still loading (the Suspense fallback).
+type AppNavViewProps = { pathname: string | null; user: Person | null };
 
 /** Desktop: slim top bar. Mobile: top bar with logo + a bottom tab bar (PROJECT_SPEC §2.3). */
 export function AppNavView({ pathname, user }: AppNavViewProps) {
@@ -88,7 +89,14 @@ export function AppNavView({ pathname, user }: AppNavViewProps) {
               aria-current={current(profile)}
               className="rounded-full transition-transform duration-150 hover:-translate-y-0.5 aria-[current=page]:ring-2 aria-[current=page]:ring-coral-600"
             >
-              <Avatar name={user.name} color={user.color} />
+              {user ? (
+                <Avatar name={user.name} color={user.color} />
+              ) : (
+                <span
+                  aria-hidden="true"
+                  className="block size-10 animate-pulse rounded-full bg-cream-200"
+                />
+              )}
               <span className="sr-only">Your profile</span>
             </Link>
           </div>

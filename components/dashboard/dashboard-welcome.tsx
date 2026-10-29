@@ -2,19 +2,23 @@ import { PlusBurst, Squiggle, Tape } from "@/components/shapes/shapes";
 import { ButtonLink } from "@/components/ui/button-link";
 import { DateBadge } from "@/components/ui/date-badge";
 import { PlusIcon } from "@/components/ui/icons";
-import type { DemoGathering } from "@/lib/mock/gatherings";
-import type { Person } from "@/types/gathering";
+import type { GatheringSummary, Person } from "@/types/gathering";
 
 type DashboardWelcomeProps = {
   user: Person;
+  /** Nothing planned at all yet: greet them instead of summarizing. */
+  isNew: boolean;
+  createHref: string;
   invitedCount: number;
   planningCount: number;
-  upcoming: DemoGathering[];
+  upcoming: GatheringSummary[];
 };
 
 /** Greeting, a one-line summary of what needs attention, the create button, and what's next. */
 export function DashboardWelcome({
   user,
+  isNew,
+  createHref,
   invitedCount,
   planningCount,
   upcoming,
@@ -22,20 +26,23 @@ export function DashboardWelcome({
   const firstName = user.name.split(" ")[0];
   const next = upcoming[0];
 
-  const headline =
-    invitedCount > 0 ? (
-      <>
-        Hey {firstName},{" "}
-        <span className="text-coral-600 italic">
-          {invitedCount} {invitedCount === 1 ? "plan needs" : "plans need"}
-        </span>{" "}
-        you.
-      </>
-    ) : (
-      <>
-        Hey {firstName}, <span className="text-coral-600 italic">you’re all caught up.</span>
-      </>
-    );
+  const headline = isNew ? (
+    <>
+      Welcome, {firstName}. <span className="text-coral-600 italic">Let’s plan something.</span>
+    </>
+  ) : invitedCount > 0 ? (
+    <>
+      Hey {firstName},{" "}
+      <span className="text-coral-600 italic">
+        {invitedCount} {invitedCount === 1 ? "plan needs" : "plans need"}
+      </span>{" "}
+      you.
+    </>
+  ) : (
+    <>
+      Hey {firstName}, <span className="text-coral-600 italic">you’re all caught up.</span>
+    </>
+  );
 
   return (
     <section
@@ -44,14 +51,16 @@ export function DashboardWelcome({
     >
       <div className="flex flex-col items-start gap-5">
         <p className="text-eyebrow text-ink-600 uppercase">Your plans</p>
-        <h1 id="welcome-title" className="font-display text-display">
+        <h1 id="welcome-title" className="font-display text-display [overflow-wrap:anywhere]">
           {headline}
         </h1>
         <Squiggle />
         <p className="text-ink-600">
-          {upcoming.length} coming up · {planningCount} still being decided
+          {isNew
+            ? "Your plans, invitations, and memories will all live here."
+            : `${upcoming.length} coming up · ${planningCount} still being decided`}
         </p>
-        <ButtonLink href="/gatherings/new" size="lg">
+        <ButtonLink href={createHref} size="lg">
           <PlusIcon className="size-5" />
           Create a Gather
         </ButtonLink>
