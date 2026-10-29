@@ -13,3 +13,31 @@ export type Person = { name: string; color: CoverTone };
  * - past:     confirmed, date has passed (derived, never stored — PROJECT_SPEC §3.7)
  */
 export type GatheringStage = "invited" | "planning" | "upcoming" | "past";
+
+/** What a Gather card and the dashboard need to know about one Gather. */
+export type GatheringSummary = {
+  id: string;
+  title: string;
+  stage: GatheringStage;
+  cover: CoverTone;
+  host: string;
+  location: string;
+  members: Person[];
+  /** Confirmed date (YYYY-MM-DD) and time; absent while still planning. */
+  date?: string;
+  time?: string;
+  /** Planning only: how many dates were proposed and how many members answered. */
+  dateOptions?: number;
+  responded?: number;
+  /** Short sticker label, e.g. "This Friday". */
+  sticker: string;
+};
+
+/** Everything the dashboard shows, grouped by stage. */
+export type DashboardData = {
+  user: Person;
+  invited: GatheringSummary[];
+  upcoming: GatheringSummary[];
+  planning: GatheringSummary[];
+  past: GatheringSummary[];
+};

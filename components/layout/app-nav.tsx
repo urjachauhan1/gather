@@ -10,6 +10,6 @@ import { AppNavView } from "./app-nav-view";
  * /gatherings/[id]), so the layout wraps this in <Suspense> with
  * <AppNavView pathname={null} /> as the fallback — same nav, no highlight.
  */
-export function AppNav({ user }: { user: Person }) {
+export function AppNav({ user }: { user: Person | null }) {
   return <AppNavView pathname={usePathname()} user={user} />;
 }

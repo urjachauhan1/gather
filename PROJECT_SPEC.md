@@ -4,8 +4,8 @@
 
 | | |
 |---|---|
-| **Status** | In development: Milestone 1 (landing page + demo app shell) |
-| **Spec version** | 1.1 — 2026-10-27 (design system updated to match Milestone 0; Milestone 1 scope revised) |
+| **Status** | In development: Milestone 2 (authentication) |
+| **Spec version** | 1.2 — 2026-10-28 (auth uses `getClaims()` + HttpOnly cookies; public `/demo` route added) |
 | **Owner** | Urja |
 | **Stack** | Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Supabase · Vercel |
 
@@ -300,6 +300,7 @@ Priority key: **P0** = MVP, **P1** = v1.1, **P2** = stretch.
 - Shared memories with photo uploads (§3.9b)
 - Personal idea board (§3.5b)
 - Google OAuth sign-in
+- Password reset ("Forgot password?")
 - Email notifications (invitation joined, plan confirmed) via a transactional email provider
 - Avatar photo uploads
 - Light "edit history" for date/activity changes shown in the Gather activity feed
@@ -326,7 +327,7 @@ Each criterion must be verifiable by hand on the deployed site, and the ones mar
 
 **M1 — Landing page**
 - [ ] Loads at `/` without being signed in; Lighthouse Performance ≥ 90 and Accessibility ≥ 95 on mobile.
-- [ ] Explains the product (hero, 3-step "how it works", CTA) and the primary CTA links to `/signup`.
+- [ ] Explains the product (hero, 3-step "how it works", CTA) and the primary CTA links to `/signup`; a secondary CTA opens the public demo at `/demo`.
 - [ ] Signed-in users who visit `/` see a "Go to dashboard" CTA instead of "Sign up".
 
 **M2 — Authentication**
@@ -575,12 +576,16 @@ app/
 │
 ├── (marketing)/
 │   ├── layout.tsx                     # Marketing header/footer
-│   ├── page.tsx                       # /            Landing
-│   ├── signup/page.tsx                # /signup      "Coming in Milestone 2" placeholder until M2
-│   └── login/page.tsx                 # /login       "Coming in Milestone 2" placeholder until M2
+│   └── page.tsx                       # /            Landing (auth-aware CTAs stream in)
+│
+├── (demo)/
+│   ├── layout.tsx                     # Demo banner + demo header; never reads the session
+│   └── demo/
+│       ├── page.tsx                   # /demo        Public sample dashboard (mock data only)
+│       └── [id]/page.tsx              # /demo/:id    Sample Gather placeholder
 │
 ├── (auth)/
-│   ├── layout.tsx                     # Centered auth card layout
+│   ├── layout.tsx                     # Slim header; pages use AuthShell (form + scrapbook panel)
 │   ├── login/page.tsx                 # /login
 │   └── signup/page.tsx                # /signup
 ├── auth/
@@ -615,6 +620,7 @@ proxy.ts                               # Next.js 16 "Proxy" (formerly Middleware
 | Route | Page | Access | Release |
 |---|---|---|---|
 | `/` | Landing | Public | **MVP** |
+| `/demo`, `/demo/[id]` | Sample dashboard and Gathers (mock data only) | Public | **MVP** (added M2) |
 | `/login`, `/signup` | Authentication | Public (redirect to dashboard if signed in) | **MVP** |
 | `/auth/confirm` | Email confirmation handler | Public | **MVP** |
 | `/invite/[token]` | Invite preview + join | Public preview; join requires auth | **MVP** |
@@ -629,7 +635,9 @@ proxy.ts                               # Next.js 16 "Proxy" (formerly Middleware
 | `/ideas` | Idea board | Signed in | v1.1 |
 | `/gatherings/[id]/memories` | Shared memories | Members only | v1.1 |
 
-**Placeholder routes (Milestone 1):** routes that the navigation links to before they're built (`/signup`, `/login`, `/gatherings/new`, `/gatherings/[id]`, `/past`, `/profile`) render an honest "Coming in Milestone N" page (`components/layout/coming-soon.tsx`) instead of a dead link. Each is replaced by its real page in the listed milestone. Until auth exists (M2), `(app)` routes are public and show a "You're exploring a demo" banner.
+**Placeholder routes:** routes the navigation links to before they're built (`/gatherings/new`, `/gatherings/[id]`, `/past`) render an honest "Coming in Milestone N" page (`components/layout/coming-soon.tsx`). Since M2 they require sign-in like the rest of `(app)`.
+
+**Demo vs. account (M2):** sample data (`lib/mock`) appears only on public pages — `/demo`, the landing page, and `/styleguide`. The signed-in `/dashboard` reads from `lib/dal` and is honestly empty until Gathers can be created (M4).
 
 **Why `proxy.ts` is not the security boundary:** The Next.js docs state Proxy is for optimistic checks only. Real authorization happens (1) in a server-side data access layer that verifies the user on every request and (2) in Postgres Row Level Security. See §7.5.
 
@@ -666,10 +674,12 @@ components/
   layout/        # Site header/footer, app nav (top bar + mobile tab bar), demo banner, coming-soon page
   shapes/        # Decorative SVG shapes (aria-hidden)
 lib/
-  mock/          # Milestone 1 sample data (getDashboardDemo); replaced by lib/dal in Milestone 4
+  mock/          # Sample data for public pages only (/demo, landing, styleguide)
   supabase/
-    server.ts    # createServerClient (cookies) for Server Components & Actions
-    client.ts    # createBrowserClient for Client Components (rarely needed)
+    config.ts    # Env vars + auth cookie options (HttpOnly)
+    server.ts    # createServerClient (cookies) for Server Components, Actions, Route Handlers
+    proxy.ts     # Session refresh used by the root proxy.ts
+    # client.ts  # Browser client — not created; nothing needs Supabase in the browser yet
   dal/           # Data access layer: getCurrentUser(), getGathering(id), listDashboard()… (server-only)
   actions/       # Server Actions grouped by feature: gatherings.ts, invitations.ts, availability.ts, votes.ts
   validation/    # Zod schemas shared by forms and actions
@@ -809,9 +819,12 @@ gatherings *──1 activity_options        (confirmed_activity_option_id)
 
 **Authentication**
 - Supabase Auth, **email + password** with email confirmation in MVP (Google OAuth in v1.1). Email + password is chosen over magic links for MVP because it's easier to test locally and avoids the low email rate limits of Supabase's default email sender.
-- Sessions are stored in HTTP-only cookies via `@supabase/ssr`.
-- `proxy.ts` refreshes the session on each request and optimistically redirects signed-out users away from `(app)` routes.
-- On the server, identity is always checked with `supabase.auth.getUser()` (which verifies with the Auth server), never by trusting cookie contents alone.
+- Sessions are stored in cookies via `@supabase/ssr`. **These are not HttpOnly by default** (the library's default is `httpOnly: false` so a browser client can read them). Gather creates no browser Supabase client, so `lib/supabase/config.ts` sets `httpOnly: true`, `sameSite: "lax"`, and `secure` in production. If a browser client is ever added (e.g. realtime), revisit this.
+- `proxy.ts` refreshes the session on each request (writing refreshed cookies plus Supabase's no-cache headers) and optimistically redirects signed-out users away from `(app)` routes and signed-in users away from `/login` and `/signup`.
+- On the server, identity is checked with `supabase.auth.getClaims()` in `lib/dal/auth.ts`, never `getSession()` (which only reads the cookie). `getClaims()` verifies the access token's signature locally against the project's published keys when the project uses asymmetric JWT signing keys (the default for new projects), and falls back to asking the Auth server (`getUser()`) for legacy symmetric keys — correct either way. Trade-off: with local verification, a session revoked elsewhere stays valid until its access token expires (1 hour by default); use `getUser()` for especially sensitive actions.
+- The `?next=` parameter is passed through `safeNextPath()` (unit-tested) so login can't be turned into an open redirect.
+- Sign-up responses never reveal whether an email already has an account.
+- Environment: `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (Supabase's newer name for the public "anon" key), documented in `.env.example`. No secret or service-role key is used.
 
 **Authorization (defense in depth)**
 1. **Data access layer** (`lib/dal`, marked `import 'server-only'`): every function verifies the current user before querying.
@@ -884,13 +897,26 @@ Each milestone is small enough to finish in roughly a few focused sessions, ends
 
 ### Milestone 2 — Authentication
 - **Prerequisites:** M1; a Supabase account and dev project.
+- **Changes from the original plan (approved 2026-10-28):** the M1 demo moved to a public `/demo` route group (mock data only) so visitors can explore without an account; sign-up also asks for a display name (stored in user metadata until M3's `profiles` table); `getClaims()` replaces `getUser()`; `lib/supabase/client.ts` is deferred; Vitest unit tests were added early (M8 adds component and E2E tests). Password reset is out of scope (v1.1).
 - **Deliverables:**
   - Install `@supabase/supabase-js` and `@supabase/ssr`; `.env.local` + `.env.example`.
-  - `lib/supabase/server.ts`, `lib/supabase/client.ts`, `proxy.ts` for session refresh.
+  - `lib/supabase/server.ts`, `proxy.ts` for session refresh (`lib/supabase/client.ts` deferred — no browser client is needed yet).
   - `/signup`, `/login` (replacing the M1 placeholders), `/auth/confirm`, sign-out action; turn the existing `(app)/layout.tsx` shell into the auth boundary and remove the demo banner for signed-in users.
   - Point the landing page's primary CTA to `/signup`.
   - `?next=` redirect support.
 - **Verify:** Acceptance criteria M2 pass manually; signed-out access to `/dashboard` redirects; signing out clears the session.
+- **Email confirmation:** works with Supabase's **default** "Confirm signup" template and built-in email service (no custom SMTP or domain). The link goes to Supabase, which confirms the address and redirects to `/auth/confirm?code=…`; the server exchanges the code using the PKCE verifier stored (HttpOnly) at sign-up. A `token_hash` link is also accepted, for a custom template later.
+- **Verification record (2026-10-29):**
+  - Automated: lint, `typegen` + `tsc`, 29 Vitest unit tests, Prettier, and the production build pass.
+  - Observed by Claude in Chrome/curl: sign-up validation and errors; account creation in Supabase; wrong-credentials message; every protected route redirecting signed-out visitors to `/login?next=…`; open-redirect attempts rejected; `/auth/confirm` failure paths; public `/demo`; an accessibility/console/overflow sweep of public pages at 360px and 1440px with no issues; no credentials in any committable file; `.env.local` git-ignored.
+  - Verified manually by the project owner: login, logout, and the authenticated dashboard. Server logs from those sessions show successful login/sign-out cycles and signed-in page loads with no errors.
+- **Known limitations:**
+  - *Not independently observed* (owner-verified only): signed-in dashboard/profile rendering and nav highlighting at 360px and 1440px; HttpOnly flags on a live session cookie (configured in `lib/supabase/config.ts`, not inspected live); `/login` and `/signup` redirecting signed-in users; the landing page's "Go to your dashboard" CTA; session persistence across reloads and tabs; automatic sign-in from a working (unconsumed) confirmation link.
+  - Email security scanners can consume one-time confirmation links before the user clicks; the user sees "expired or already used" and can log in (the email is already confirmed). A sturdier flow (code entry or an interstitial confirm page) needs custom SMTP — revisit in M8.
+  - Confirming in a different browser than the one used to sign up confirms the email but can't sign that browser in (PKCE verifier is per browser); the login page explains this.
+  - Supabase's built-in email service delivers only to project team members and is rate-limited; real users need custom SMTP (M8, requires a domain).
+  - With asymmetric JWT keys, `getClaims()` verifies locally, so a session revoked elsewhere stays valid until its access token expires (~1 hour).
+  - No password reset (v1.1). Automated E2E auth tests arrive in M8.
 
 ### Milestone 3 — Database setup and schema
 - **Prerequisites:** M2; Supabase CLI installed.
@@ -1058,4 +1084,4 @@ Do not claim any of these until you have actually measured them. Record the meas
 
 ---
 
-*End of specification. Current step: Milestone 1 — Landing page and application shell (demo data).*
+*End of specification. Current step: Milestone 2 — Authentication.*

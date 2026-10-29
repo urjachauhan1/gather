@@ -62,7 +62,7 @@ export function ProductPreviews() {
         headingId="preview-invite-title"
         notchClassName="bg-blush-200"
         actions={
-          <ButtonLink href="/dashboard" size="md">
+          <ButtonLink href="/demo" size="md">
             See it in the demo
           </ButtonLink>
         }

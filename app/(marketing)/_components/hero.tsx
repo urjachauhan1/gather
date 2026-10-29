@@ -1,8 +1,8 @@
 import { PlusBurst, Sparkle } from "@/components/shapes/shapes";
 import { ButtonLink } from "@/components/ui/button-link";
-import { ArrowRightIcon } from "@/components/ui/icons";
 import { Sticker } from "@/components/ui/sticker";
-import { HeroCollage } from "./hero-collage";
+import { PrimaryCta } from "@/components/marketing/auth-ctas";
+import { HeroCollage } from "@/components/marketing/hero-collage";
 
 export function Hero() {
   return (
@@ -30,17 +30,14 @@ export function Hero() {
           </p>
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center gap-3">
-              <ButtonLink href="/dashboard" size="lg">
-                Start a Gather
-                <ArrowRightIcon className="size-4.5" />
-              </ButtonLink>
-              <ButtonLink href="#how" variant="ghost" size="lg">
-                See how it works
+              <PrimaryCta />
+              <ButtonLink href="/demo" variant="ghost" size="lg">
+                Explore the demo
               </ButtonLink>
             </div>
             <p className="flex items-center gap-2 text-small text-ink-600">
               <Sparkle className="size-3.5" />
-              Opens a demo with sample plans. No sign-up needed.
+              The demo is full of sample plans. No sign-up needed.
             </p>
           </div>
         </div>

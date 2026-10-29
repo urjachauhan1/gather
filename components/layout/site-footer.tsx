@@ -8,11 +8,11 @@ const columns = [
     links: [
       { href: "/#how", label: "How it works" },
       { href: "/#peek", label: "Peek inside" },
-      { href: "/dashboard", label: "Demo dashboard" },
+      { href: "/demo", label: "Demo dashboard" },
     ],
   },
   {
-    title: "Coming soon",
+    title: "Account",
     links: [
       { href: "/signup", label: "Create an account" },
       { href: "/login", label: "Log in" },

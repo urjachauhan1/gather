@@ -1,21 +1,21 @@
 import { Suspense } from "react";
-import { AppNav } from "@/components/layout/app-nav";
+import { AccountNav } from "@/components/layout/account-nav";
 import { AppNavView } from "@/components/layout/app-nav-view";
-import { DemoBanner } from "@/components/layout/demo-banner";
 import { ToastProvider } from "@/components/ui/toast";
-import { currentUser } from "@/lib/mock/gatherings";
 
 /**
- * The signed-in app shell. In Milestone 2 this layout also becomes the
- * auth boundary; for now it shows the demo banner and sample user.
+ * The signed-in app shell. Signing in is required for everything under it,
+ * enforced per page with requireUser() (lib/dal/auth.ts); proxy.ts adds a
+ * fast redirect first. The session is never awaited here at the top of the
+ * layout — that would block every page below on it — only inside the
+ * Suspense boundary around the nav.
  */
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <ToastProvider>
       <div className="flex flex-1 flex-col">
-        <DemoBanner />
-        <Suspense fallback={<AppNavView pathname={null} user={currentUser} />}>
-          <AppNav user={currentUser} />
+        <Suspense fallback={<AppNavView pathname={null} user={null} />}>
+          <AccountNav />
         </Suspense>
         {/* Bottom padding keeps content clear of the mobile tab bar. */}
         <main id="main" className="flex-1 overflow-x-clip pb-28 md:pb-16">
