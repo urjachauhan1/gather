@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
-import { getDashboardDemo } from "@/lib/mock/gatherings";
-import { DashboardView } from "./_components/dashboard-view";
+import { DashboardView } from "@/components/dashboard/dashboard-view";
+import { requireUser } from "@/lib/dal/auth";
+import { getDashboard } from "@/lib/dal/dashboard";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
 /**
- * Server Component: loads the data, then hands it to the interactive view.
- * In Milestone 4, getDashboardDemo() becomes a real data-access call that
- * returns the same shape, and this page doesn't need to change.
+ * The signed-in dashboard. requireUser() checks the session on the server
+ * (redirecting to log in if there isn't one); loading.tsx is the Suspense
+ * boundary that lets that request-time check stream in.
  */
-export default function DashboardPage() {
-  const data = getDashboardDemo();
-  return <DashboardView data={data} />;
+export default async function DashboardPage() {
+  const user = await requireUser("/dashboard");
+  const data = await getDashboard(user);
+  return <DashboardView data={data} mode="account" />;
 }

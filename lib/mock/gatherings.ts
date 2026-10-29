@@ -1,29 +1,13 @@
-import type { CoverTone } from "@/components/ui/card";
-import type { GatheringStage, Person } from "@/types/gathering";
+import type { DashboardData, GatheringStage, GatheringSummary, Person } from "@/types/gathering";
 
-export type { GatheringStage, Person };
+export type { DashboardData, GatheringStage, Person };
 
-// Demo data for Milestone 1. Nothing here touches a database: Milestone 4 replaces
-// getDashboardDemo() with a real data-access function that returns the same shape.
-// Dates are fixed strings (not "now"-relative) so pages can be prerendered.
+// Sample data for the public demo (/demo), the landing page, and the styleguide.
+// It is never shown inside a signed-in account: the real dashboard reads from
+// lib/dal instead. Dates are fixed strings (not "now"-relative) so pages can
+// be prerendered.
 
-export type DemoGathering = {
-  id: string;
-  title: string;
-  stage: GatheringStage;
-  cover: CoverTone;
-  host: string;
-  location: string;
-  members: Person[];
-  /** Confirmed date (YYYY-MM-DD) and time; absent while still planning. */
-  date?: string;
-  time?: string;
-  /** Planning only: how many dates were proposed and how many members answered. */
-  dateOptions?: number;
-  responded?: number;
-  /** Short sticker label, e.g. "This Friday". */
-  sticker: string;
-};
+export type DemoGathering = GatheringSummary;
 
 export const people = {
   maya: { name: "Maya Lin", color: "blush" },
@@ -151,7 +135,7 @@ export const demoGatherings: DemoGathering[] = [
 ];
 
 /** One line of supporting detail for a Gather card, depending on its stage. */
-export function gatheringDetail(gathering: DemoGathering): string {
+export function gatheringDetail(gathering: GatheringSummary): string {
   switch (gathering.stage) {
     case "invited":
       return `Hosted by ${gathering.host.split(" ")[0]} · ${gathering.dateOptions} dates to pick from`;
@@ -162,10 +146,13 @@ export function gatheringDetail(gathering: DemoGathering): string {
   }
 }
 
-/** The props a GatherCard needs for a demo Gather. */
-export function cardPropsFor(gathering: DemoGathering) {
+/**
+ * The props a GatherCard needs. Sample Gathers link into the public demo
+ * (/demo/…) by default, never into the signed-in app.
+ */
+export function cardPropsFor(gathering: GatheringSummary, basePath = "/demo") {
   return {
-    href: `/gatherings/${gathering.id}`,
+    href: `${basePath}/${gathering.id}`,
     stage: gathering.stage,
     tone: gathering.cover,
     title: gathering.title,
@@ -179,14 +166,6 @@ export function cardPropsFor(gathering: DemoGathering) {
 export function getDemoGathering(id: string): DemoGathering | undefined {
   return demoGatherings.find((gathering) => gathering.id === id);
 }
-
-export type DashboardData = {
-  user: Person;
-  invited: DemoGathering[];
-  upcoming: DemoGathering[];
-  planning: DemoGathering[];
-  past: DemoGathering[];
-};
 
 /** Everything the dashboard shows, grouped by stage. */
 export function getDashboardDemo(): DashboardData {

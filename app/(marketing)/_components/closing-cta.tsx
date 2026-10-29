@@ -1,7 +1,7 @@
 import { PlusBurst, Sparkle } from "@/components/shapes/shapes";
-import { ButtonLink } from "@/components/ui/button-link";
-import { ArrowRightIcon } from "@/components/ui/icons";
+import Link from "next/link";
 import { Sticker } from "@/components/ui/sticker";
+import { PrimaryCta } from "@/components/marketing/auth-ctas";
 
 export function ClosingCta() {
   return (
@@ -20,13 +20,18 @@ export function ClosingCta() {
             Your next plan is <span className="italic">one link</span> away.
           </h2>
           <p className="max-w-[44ch] text-h3 font-normal">
-            Take the demo for a spin. It’s full of sample plans, so you can see how Gather feels
-            before accounts arrive.
+            Create a free account and start your first plan, or take the demo for a spin with sample
+            plans first.
           </p>
-          <ButtonLink href="/dashboard" variant="soft" size="lg">
-            Start a Gather
-            <ArrowRightIcon className="size-4.5" />
-          </ButtonLink>
+          <div className="flex flex-wrap items-center gap-3">
+            <PrimaryCta variant="soft" />
+            <Link
+              href="/demo"
+              className="inline-flex min-h-14 items-center px-4 font-semibold text-white underline underline-offset-4 hover:no-underline"
+            >
+              Explore the demo
+            </Link>
+          </div>
         </div>
       </div>
     </section>
